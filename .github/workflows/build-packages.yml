@@ -155,3 +155,15 @@ jobs:
         run: |
           python3 -c 'import importlib.util, sys; sys.exit(importlib.util.find_spec("jinja2") is None)' || python3 -m pip install --user -r ci/requirements.txt
           python3 ci/generate-www.py
+
+  keepalive:
+    name: Keep schedule enabled
+    if: ${{ github.repository == 'OpenSIPS/opensips-repo' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Enable workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build-packages.yml/enable"
